@@ -111,7 +111,10 @@
 //
 // Misc. Functions
 //
-#define LED_PIN                             PA13
+#define LED_PIN                             PD15    // FAN5 connector
+#ifndef LED_PIN
+  #define LED_PIN                           PA13  // Can't use this if wanting to do SWD debugging
+#endif
 
 //
 // Steppers
@@ -137,18 +140,50 @@
   #define Z_CS_PIN                          PC6
 #endif
 
-#define Z2_STEP_PIN                         PG4   // MOTOR 3
-#define Z2_DIR_PIN                          PC1
-#define Z2_ENABLE_PIN                       PA0
-#ifndef Z2_CS_PIN
-  #define Z2_CS_PIN                         PC7
-#endif
 
-#define E0_STEP_PIN                         PF9   // MOTOR 4
-#define E0_DIR_PIN                          PF10
-#define E0_ENABLE_PIN                       PG2
-#ifndef E0_CS_PIN
-  #define E0_CS_PIN                         PF2
+//#define Z2_STEP_PIN                         PG4   // MOTOR 3
+//#define Z2_DIR_PIN                          PC1
+//#define Z2_ENABLE_PIN                       PA0
+//#ifndef Z2_CS_PIN
+//  #define Z2_CS_PIN                         PC7
+//#endif
+//
+//#define E0_STEP_PIN                         PF9   // MOTOR 4
+//#define E0_DIR_PIN                          PF10
+//#define E0_ENABLE_PIN                       PG2
+//#ifndef E0_CS_PIN
+//  #define E0_CS_PIN                         PF2
+//#endif
+
+
+#ifdef MOVE_E0  // swap E0 and Z2 sockets
+  #define E0_STEP_PIN                         PG4   // MOTOR 3  motor 4 socket may be bad - try using motor 3 socket for E0
+  #define E0_DIR_PIN                          PC1
+  #define E0_ENABLE_PIN                       PA0
+  #ifndef E0_CS_PIN
+    #define E0_CS_PIN                         PC7
+  #endif
+
+  #define Z2_STEP_PIN                         PF9   // MOTOR 4
+  #define Z2_DIR_PIN                          PF10
+  #define Z2_ENABLE_PIN                       PG2
+  #ifndef Z2_CS_PIN
+    #define Z2_CS_PIN                         PF2
+  #endif
+#else // use standard layout
+  #define Z2_STEP_PIN                         PG4   // MOTOR 3 standard layout
+  #define Z2_DIR_PIN                          PC1
+  #define Z2_ENABLE_PIN                       PA0
+  #ifndef Z2_CS_PIN
+    #define Z2_CS_PIN                         PC7
+  #endif
+
+  #define E0_STEP_PIN                         PF9   // MOTOR 4 standard layout
+  #define E0_DIR_PIN                          PF10
+  #define E0_ENABLE_PIN                       PG2
+  #ifndef E0_CS_PIN
+    #define E0_CS_PIN                         PF2
+  #endif
 #endif
 
 #define E1_STEP_PIN                         PC13  // MOTOR 5
@@ -177,9 +212,15 @@
 // Temperature Sensors
 //
 #define TEMP_BED_PIN                        PF3   // TB
+//#if TEMP_SENSOR_0 == 20
+//  #define TEMP_0_PIN                        PF8   // PT100 Connector
+//#else
+//  #define TEMP_0_PIN                        PF4   // TH0
+//#endif
 #define TEMP_1_PIN                          PF5   // TH1
 #define TEMP_2_PIN                          PF6   // TH2
-#define TEMP_3_PIN                          PF7   // TH3
+//#define TEMP_3_PIN                          PF7   // TH3
+#define TEMP_0_PIN                          PF7   // TH0 (was TH3)
 
 //
 // Heaters / Fans
@@ -190,13 +231,16 @@
 #define HEATER_2_PIN                        PB10  // Heater2
 #define HEATER_3_PIN                        PB11  // Heater3
 
-#define FAN0_PIN                            PA8   // Fan0
+//#define FAN0_PIN                            PA8   // Fan0
 #define FAN1_PIN                            PE5   // Fan1
-#define FAN2_PIN                            PD12  // Fan2
+#define FAN0_PIN                            PD12  // was Fan2
+//#define FAN2_PIN                            PD12  // Fan2
 #define FAN3_PIN                            PD13  // Fan3
 #define FAN4_PIN                            PD14  // Fan4
 #define FAN5_PIN                            PD15  // Fan5
-
+#if (LED_PIN == FAN5_PIN )   // see if hijacked FAN5 pin for LED_PIN so can do SWD debugging
+  #undef FAN5_PIN
+#endif
 //
 // SD Support
 //
